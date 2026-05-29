@@ -1,0 +1,42 @@
+{
+  "extends": "../../tsconfig.json",
+  "compilerOptions": {
+    "plugins": [
+      {
+        "name": "next"
+      }
+    ],
+    "paths": {
+      "@/*": [
+        "./src/*"
+      ],
+      "@do-kitu/ui/*": [
+        "../../packages/ui/src/*"
+      ],
+      "@do-kitu/api": [
+        "../../packages/api/src/index.ts"
+      ],
+      "@do-kitu/api/*": [
+        "../../packages/api/src/*"
+      ],
+      "@do-kitu/db": [
+        "../../packages/db/src/index.ts"
+      ],
+      "@do-kitu/db/*": [
+        "../../packages/db/src/*"
+      ],
+      "@do-kitu/config/*": [
+        "../../packages/config/src/*"
+      ]
+    },
+    "jsx": "preserve"
+  },
+  "include": [
+    "src",
+    "next-env.d.ts",
+    ".next/types/**/*.ts"
+  ],
+  "exclude": [
+    "node_modules"
+  ]
+}
