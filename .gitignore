@@ -31,9 +31,14 @@ Thumbs.db
 .turbo/
 
 ## PWA
-public/sw.js
-public/workbox-*.js
-public/sw.js.map
+apps/web/public/sw.js
+apps/web/public/workbox-*.js
+apps/web/public/sw.js.map
+
+# Monorepo-safe equivalents
+**/public/sw.js
+**/public/workbox-*.js
+**/public/sw.js.map
 
 ## Debug
 npm-debug.log*
