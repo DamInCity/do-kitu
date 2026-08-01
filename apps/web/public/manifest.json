@@ -4,8 +4,8 @@
   "description": "Kenya's Freelance Marketplace",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#ffffff",
-  "theme_color": "#16a34a",
+  "background_color": "#FAF8F5",
+  "theme_color": "#147A5A",
   "orientation": "portrait-primary",
   "icons": [
     {

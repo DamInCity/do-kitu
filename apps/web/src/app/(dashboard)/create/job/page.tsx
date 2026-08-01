@@ -3,6 +3,10 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { trpc } from "@/lib/trpc/client";
+import { Loader2 } from "lucide-react";
+
+const fieldClass =
+  "flex h-11 w-full rounded-xl border border-input bg-card px-3.5 py-2 text-sm shadow-kitu-xs transition-shadow placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:shadow-kitu-md";
 
 export default function CreateJobPage() {
   const router = useRouter();
@@ -35,32 +39,38 @@ export default function CreateJobPage() {
 
       router.push("/dashboard/jobs");
       router.refresh();
-    } catch (err: any) {
-      setError(err.message || "Failed to create job");
+    } catch (err: unknown) {
+      setError(err instanceof Error ? err.message : "Failed to create job");
     } finally {
       setSaving(false);
     }
   }
 
   return (
-    <div className="container max-w-lg space-y-6 py-6">
-      <div>
-        <h1 className="text-xl font-bold">Post a Job</h1>
+    <div className="page-container max-w-lg space-y-6">
+      <div className="space-y-1">
+        <p className="section-label">New job</p>
+        <h1 className="font-display text-2xl font-bold tracking-tight">
+          Post a job
+        </h1>
         <p className="text-sm text-muted-foreground">
           Describe what you need and get proposals from freelancers
         </p>
       </div>
 
-      <form onSubmit={handleSubmit} className="space-y-4">
+      <form onSubmit={handleSubmit} className="kitu-card space-y-5 p-5 sm:p-6">
         {error && (
-          <div className="rounded-md bg-destructive/10 p-3 text-sm text-destructive">
+          <div
+            role="alert"
+            className="rounded-xl bg-destructive/10 px-3.5 py-3 text-sm text-destructive"
+          >
             {error}
           </div>
         )}
 
         <div className="space-y-2">
           <label htmlFor="title" className="text-sm font-medium">
-            Job Title
+            Job title
           </label>
           <input
             id="title"
@@ -70,7 +80,7 @@ export default function CreateJobPage() {
             maxLength={255}
             value={title}
             onChange={(e) => setTitle(e.target.value)}
-            className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
+            className={fieldClass}
             placeholder="e.g. Need a logo designed for my startup"
           />
         </div>
@@ -84,7 +94,7 @@ export default function CreateJobPage() {
             required
             value={categoryId}
             onChange={(e) => setCategoryId(e.target.value)}
-            className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
+            className={fieldClass}
           >
             <option value="">Select a category</option>
             {categories?.map((cat) => (
@@ -107,15 +117,15 @@ export default function CreateJobPage() {
             rows={5}
             value={description}
             onChange={(e) => setDescription(e.target.value)}
-            className="flex w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
-            placeholder="Describe your requirements in detail..."
+            className="flex w-full rounded-xl border border-input bg-card px-3.5 py-3 text-sm shadow-kitu-xs placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            placeholder="Describe your requirements in detail…"
           />
         </div>
 
-        <div className="grid grid-cols-2 gap-4">
+        <div className="grid grid-cols-2 gap-3">
           <div className="space-y-2">
             <label htmlFor="budgetMin" className="text-sm font-medium">
-              Min Budget (KES)
+              Min budget (KES)
             </label>
             <input
               id="budgetMin"
@@ -124,14 +134,13 @@ export default function CreateJobPage() {
               min="1"
               value={budgetMin}
               onChange={(e) => setBudgetMin(e.target.value)}
-              className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
-              placeholder="1000"
+              className={fieldClass}
+              placeholder="1,000"
             />
           </div>
-
           <div className="space-y-2">
             <label htmlFor="budgetMax" className="text-sm font-medium">
-              Max Budget (KES)
+              Max budget (KES)
             </label>
             <input
               id="budgetMax"
@@ -140,31 +149,37 @@ export default function CreateJobPage() {
               min="1"
               value={budgetMax}
               onChange={(e) => setBudgetMax(e.target.value)}
-              className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
-              placeholder="5000"
+              className={fieldClass}
+              placeholder="5,000"
             />
           </div>
         </div>
 
         <div className="space-y-2">
           <label htmlFor="deadline" className="text-sm font-medium">
-            Deadline (optional)
+            Deadline <span className="text-muted-foreground">(optional)</span>
           </label>
           <input
             id="deadline"
             type="date"
             value={deadline}
             onChange={(e) => setDeadline(e.target.value)}
-            className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
+            className={fieldClass}
           />
         </div>
 
         <button
           type="submit"
           disabled={saving}
-          className="flex h-10 w-full items-center justify-center rounded-md bg-primary text-sm font-medium text-primary-foreground hover:bg-primary/90 disabled:opacity-50"
+          className="flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-primary text-sm font-semibold text-primary-foreground shadow-kitu-glow transition-colors hover:bg-primary/92 disabled:opacity-50"
         >
-          {saving ? "Posting..." : "Post Job"}
+          {saving ? (
+            <>
+              <Loader2 className="h-4 w-4 animate-spin" /> Posting…
+            </>
+          ) : (
+            "Post job"
+          )}
         </button>
       </form>
     </div>

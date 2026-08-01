@@ -1,49 +1,61 @@
 import { createServerCaller } from "@/lib/trpc/server";
 import Link from "next/link";
 import { Plus } from "lucide-react";
+import { formatKES } from "@do-kitu/ui/lib/utils";
+import { EmptyState } from "@/components/ui/empty-state";
+import { Briefcase } from "lucide-react";
 
 export default async function MyJobsPage() {
   const trpc = await createServerCaller();
   const jobs = await trpc.job.myJobs();
 
   return (
-    <div className="container space-y-4 py-6">
-      <div className="flex items-center justify-between">
-        <h1 className="text-xl font-bold">My Jobs</h1>
+    <div className="page-container space-y-5">
+      <div className="flex items-start justify-between gap-3">
+        <div className="space-y-1">
+          <p className="section-label">Client</p>
+          <h1 className="font-display text-2xl font-bold tracking-tight">
+            Your jobs
+          </h1>
+        </div>
         <Link
           href="/create/job"
-          className="inline-flex h-9 items-center gap-1 rounded-md bg-primary px-3 text-sm font-medium text-primary-foreground hover:bg-primary/90"
+          className="inline-flex h-10 shrink-0 items-center gap-1.5 rounded-xl bg-primary px-3.5 text-sm font-semibold text-primary-foreground shadow-kitu-sm"
         >
           <Plus className="h-4 w-4" /> New
         </Link>
       </div>
 
       {jobs.length === 0 ? (
-        <div className="rounded-lg border border-dashed p-8 text-center">
-          <p className="text-sm text-muted-foreground">
-            You haven&apos;t posted any jobs yet.
-          </p>
-          <Link
-            href="/create/job"
-            className="mt-3 inline-flex h-9 items-center rounded-md bg-primary px-4 text-sm font-medium text-primary-foreground hover:bg-primary/90"
-          >
-            Post your first job
-          </Link>
-        </div>
+        <EmptyState
+          icon={Briefcase}
+          title="No jobs posted yet"
+          description="Share what you need and freelancers will send proposals."
+          action={
+            <Link
+              href="/create/job"
+              className="inline-flex h-11 items-center rounded-xl bg-primary px-5 text-sm font-semibold text-primary-foreground"
+            >
+              Post your first job
+            </Link>
+          }
+        />
       ) : (
         <div className="grid gap-3">
           {jobs.map((job) => (
-            <div
+            <Link
               key={job.id}
-              className="flex items-center justify-between rounded-lg border p-4"
+              href={`/jobs/${job.id}`}
+              className="kitu-card flex items-center justify-between gap-3 p-4 pressable"
             >
-              <div className="flex-1">
-                <h3 className="font-medium">{job.title}</h3>
-                <div className="mt-1 flex items-center gap-3 text-xs text-muted-foreground">
+              <div className="min-w-0 flex-1">
+                <h3 className="font-display font-semibold leading-snug line-clamp-1">
+                  {job.title}
+                </h3>
+                <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground">
                   <span>{job.category?.name}</span>
-                  <span>
-                    KES {(job.budgetMin / 100).toLocaleString()} –{" "}
-                    {(job.budgetMax / 100).toLocaleString()}
+                  <span className="price-display text-xs">
+                    {formatKES(job.budgetMin)} – {formatKES(job.budgetMax)}
                   </span>
                   <span>
                     {job.proposals?.length || 0} proposal
@@ -52,19 +64,19 @@ export default async function MyJobsPage() {
                 </div>
               </div>
               <span
-                className={`rounded-full px-2 py-1 text-xs font-medium ${
+                className={`shrink-0 rounded-full px-2.5 py-1 text-[11px] font-semibold capitalize ${
                   job.status === "open"
-                    ? "bg-primary/10 text-primary"
+                    ? "bg-primary/12 text-primary"
                     : job.status === "in_progress"
-                    ? "bg-blue-100 text-blue-700"
-                    : job.status === "completed"
-                    ? "bg-green-100 text-green-700"
-                    : "bg-muted text-muted-foreground"
+                      ? "bg-sky-500/12 text-sky-700"
+                      : job.status === "completed"
+                        ? "bg-muted text-muted-foreground"
+                        : "bg-muted text-muted-foreground"
                 }`}
               >
                 {job.status.replace("_", " ")}
               </span>
-            </div>
+            </Link>
           ))}
         </div>
       )}

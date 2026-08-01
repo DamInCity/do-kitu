@@ -4,6 +4,10 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { trpc } from "@/lib/trpc/client";
 import { createClient } from "@/lib/supabase/client";
+import { Loader2 } from "lucide-react";
+
+const fieldClass =
+  "flex h-11 w-full rounded-xl border border-input bg-card px-3.5 py-2 text-sm shadow-kitu-xs transition-shadow placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:shadow-kitu-md";
 
 export default function CreateListingPage() {
   const router = useRouter();
@@ -26,7 +30,6 @@ export default function CreateListingPage() {
     setError("");
 
     try {
-      // Upload images first
       const imageUrls: string[] = [];
       if (images.length > 0) {
         const supabase = createClient();
@@ -43,11 +46,11 @@ export default function CreateListingPage() {
         }
       }
 
-      const listing = await createListing.mutateAsync({
+      await createListing.mutateAsync({
         title,
         description,
         categoryId,
-        price: Math.round(parseFloat(price) * 100), // convert KES to cents
+        price: Math.round(parseFloat(price) * 100),
         deliveryDays: parseInt(deliveryDays),
         revisionsIncluded: parseInt(revisionsIncluded),
         images: imageUrls.length > 0 ? imageUrls : undefined,
@@ -55,32 +58,40 @@ export default function CreateListingPage() {
 
       router.push(`/dashboard/listings`);
       router.refresh();
-    } catch (err: any) {
-      setError(err.message || "Failed to create listing");
+    } catch (err: unknown) {
+      setError(
+        err instanceof Error ? err.message : "Failed to create listing"
+      );
     } finally {
       setSaving(false);
     }
   }
 
   return (
-    <div className="container max-w-lg space-y-6 py-6">
-      <div>
-        <h1 className="text-xl font-bold">Create a Service</h1>
+    <div className="page-container max-w-lg space-y-6">
+      <div className="space-y-1">
+        <p className="section-label">New service</p>
+        <h1 className="font-display text-2xl font-bold tracking-tight">
+          List a service
+        </h1>
         <p className="text-sm text-muted-foreground">
-          List a service you can offer to clients
+          Showcase what you offer — set your price and delivery time
         </p>
       </div>
 
-      <form onSubmit={handleSubmit} className="space-y-4">
+      <form onSubmit={handleSubmit} className="kitu-card space-y-5 p-5 sm:p-6">
         {error && (
-          <div className="rounded-md bg-destructive/10 p-3 text-sm text-destructive">
+          <div
+            role="alert"
+            className="rounded-xl bg-destructive/10 px-3.5 py-3 text-sm text-destructive"
+          >
             {error}
           </div>
         )}
 
         <div className="space-y-2">
           <label htmlFor="title" className="text-sm font-medium">
-            Service Title
+            Service title
           </label>
           <input
             id="title"
@@ -90,7 +101,7 @@ export default function CreateListingPage() {
             maxLength={255}
             value={title}
             onChange={(e) => setTitle(e.target.value)}
-            className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
+            className={fieldClass}
             placeholder="e.g. I will design a professional logo"
           />
         </div>
@@ -104,7 +115,7 @@ export default function CreateListingPage() {
             required
             value={categoryId}
             onChange={(e) => setCategoryId(e.target.value)}
-            className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
+            className={fieldClass}
           >
             <option value="">Select a category</option>
             {categories?.map((cat) => (
@@ -127,12 +138,12 @@ export default function CreateListingPage() {
             rows={5}
             value={description}
             onChange={(e) => setDescription(e.target.value)}
-            className="flex w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
-            placeholder="Describe your service in detail..."
+            className="flex w-full rounded-xl border border-input bg-card px-3.5 py-3 text-sm shadow-kitu-xs placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            placeholder="Describe your service in detail…"
           />
         </div>
 
-        <div className="grid grid-cols-2 gap-4">
+        <div className="grid grid-cols-2 gap-3">
           <div className="space-y-2">
             <label htmlFor="price" className="text-sm font-medium">
               Price (KES)
@@ -145,11 +156,10 @@ export default function CreateListingPage() {
               step="1"
               value={price}
               onChange={(e) => setPrice(e.target.value)}
-              className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
+              className={fieldClass}
               placeholder="500"
             />
           </div>
-
           <div className="space-y-2">
             <label htmlFor="deliveryDays" className="text-sm font-medium">
               Delivery (days)
@@ -162,7 +172,7 @@ export default function CreateListingPage() {
               max="90"
               value={deliveryDays}
               onChange={(e) => setDeliveryDays(e.target.value)}
-              className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
+              className={fieldClass}
               placeholder="3"
             />
           </div>
@@ -170,26 +180,26 @@ export default function CreateListingPage() {
 
         <div className="space-y-2">
           <label htmlFor="revisions" className="text-sm font-medium">
-            Revisions Included
+            Revisions included
           </label>
           <select
             id="revisions"
             value={revisionsIncluded}
             onChange={(e) => setRevisionsIncluded(e.target.value)}
-            className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
+            className={fieldClass}
           >
             {[0, 1, 2, 3, 5, 10].map((n) => (
               <option key={n} value={n}>
-                {n === 0 ? "No revisions" : `${n} revision${n > 1 ? "s" : ""}`}
+                {n === 0
+                  ? "No revisions"
+                  : `${n} revision${n > 1 ? "s" : ""}`}
               </option>
             ))}
           </select>
         </div>
 
         <div className="space-y-2">
-          <label className="text-sm font-medium">
-            Images (up to 5)
-          </label>
+          <label className="text-sm font-medium">Images (up to 5)</label>
           <input
             type="file"
             accept="image/*"
@@ -198,11 +208,11 @@ export default function CreateListingPage() {
               const files = Array.from(e.target.files || []).slice(0, 5);
               setImages(files);
             }}
-            className="block w-full text-sm file:mr-4 file:rounded-md file:border-0 file:bg-muted file:px-4 file:py-2 file:text-sm file:font-medium"
+            className="block w-full text-sm file:mr-3 file:rounded-xl file:border-0 file:bg-primary/10 file:px-4 file:py-2.5 file:text-sm file:font-semibold file:text-primary"
           />
           {images.length > 0 && (
             <p className="text-xs text-muted-foreground">
-              {images.length} file(s) selected
+              {images.length} file{images.length !== 1 ? "s" : ""} selected
             </p>
           )}
         </div>
@@ -210,9 +220,15 @@ export default function CreateListingPage() {
         <button
           type="submit"
           disabled={saving}
-          className="flex h-10 w-full items-center justify-center rounded-md bg-primary text-sm font-medium text-primary-foreground hover:bg-primary/90 disabled:opacity-50"
+          className="flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-primary text-sm font-semibold text-primary-foreground shadow-kitu-glow transition-colors hover:bg-primary/92 disabled:opacity-50"
         >
-          {saving ? "Creating..." : "Create Service Listing"}
+          {saving ? (
+            <>
+              <Loader2 className="h-4 w-4 animate-spin" /> Creating…
+            </>
+          ) : (
+            "Publish service"
+          )}
         </button>
       </form>
     </div>

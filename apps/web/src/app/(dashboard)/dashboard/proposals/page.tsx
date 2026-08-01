@@ -10,13 +10,33 @@ import {
   Clock,
   AlertTriangle,
 } from "lucide-react";
-import { formatKES, timeAgo } from "@do-kitu/ui/lib/utils";
+import { formatKES, timeAgo, cn } from "@do-kitu/ui/lib/utils";
+import { EmptyState } from "@/components/ui/empty-state";
 
-const statusConfig: Record<string, { label: string; icon: React.ElementType; className: string }> = {
-  pending: { label: "Pending", icon: Clock, className: "bg-yellow-100 text-yellow-700" },
-  accepted: { label: "Accepted", icon: CheckCircle2, className: "bg-green-100 text-green-700" },
-  rejected: { label: "Rejected", icon: XCircle, className: "bg-red-100 text-red-700" },
-  withdrawn: { label: "Withdrawn", icon: AlertTriangle, className: "bg-gray-100 text-gray-700" },
+const statusConfig: Record<
+  string,
+  { label: string; icon: React.ElementType; className: string }
+> = {
+  pending: {
+    label: "Pending",
+    icon: Clock,
+    className: "bg-warning/15 text-warning-foreground",
+  },
+  accepted: {
+    label: "Accepted",
+    icon: CheckCircle2,
+    className: "bg-primary/12 text-primary",
+  },
+  rejected: {
+    label: "Rejected",
+    icon: XCircle,
+    className: "bg-destructive/10 text-destructive",
+  },
+  withdrawn: {
+    label: "Withdrawn",
+    icon: AlertTriangle,
+    className: "bg-muted text-muted-foreground",
+  },
 };
 
 export default function MyProposalsPage() {
@@ -24,39 +44,41 @@ export default function MyProposalsPage() {
 
   if (isLoading) {
     return (
-      <div className="container py-6">
-        <div className="animate-pulse space-y-4">
-          <div className="h-6 w-40 rounded bg-muted" />
-          {Array.from({ length: 4 }).map((_, i) => (
-            <div key={i} className="h-24 rounded-lg bg-muted" />
-          ))}
-        </div>
+      <div className="page-container space-y-4">
+        <div className="skeleton h-7 w-40" />
+        {Array.from({ length: 4 }).map((_, i) => (
+          <div key={i} className="skeleton h-28 rounded-2xl" />
+        ))}
       </div>
     );
   }
 
   return (
-    <div className="container max-w-3xl space-y-6 py-6">
-      <div>
-        <h1 className="text-xl font-bold">My Proposals</h1>
+    <div className="page-container max-w-3xl space-y-6">
+      <div className="space-y-1">
+        <p className="section-label">Applications</p>
+        <h1 className="font-display text-2xl font-bold tracking-tight">
+          Proposals sent
+        </h1>
         <p className="text-sm text-muted-foreground">
-          Track proposals you&apos;ve sent to clients
+          Track proposals you&apos;ve submitted to clients
         </p>
       </div>
 
       {!proposals?.length && (
-        <div className="space-y-3 py-12 text-center">
-          <Briefcase className="mx-auto h-10 w-10 text-muted-foreground/40" />
-          <p className="text-sm text-muted-foreground">
-            You haven&apos;t submitted any proposals yet.
-          </p>
-          <Link
-            href="/browse?tab=jobs"
-            className="inline-flex h-9 items-center rounded-md bg-primary px-4 text-sm font-medium text-primary-foreground hover:bg-primary/90"
-          >
-            Browse Jobs
-          </Link>
-        </div>
+        <EmptyState
+          icon={Briefcase}
+          title="No proposals yet"
+          description="Browse open jobs and send your first proposal."
+          action={
+            <Link
+              href="/browse?tab=jobs"
+              className="inline-flex h-11 items-center rounded-xl bg-primary px-5 text-sm font-semibold text-primary-foreground"
+            >
+              Browse jobs
+            </Link>
+          }
+        />
       )}
 
       <div className="space-y-3">
@@ -69,36 +91,43 @@ export default function MyProposalsPage() {
             <Link
               key={proposal.id}
               href={`/jobs/${proposal.jobId}`}
-              className="block rounded-lg border bg-card p-4 transition hover:shadow-sm"
+              className="kitu-card group block p-4 pressable sm:p-5"
             >
               <div className="flex items-start justify-between gap-3">
-                <div className="flex-1 min-w-0">
-                  <h3 className="font-semibold line-clamp-1">{job?.title ?? "Job"}</h3>
-                  <p className="mt-0.5 text-xs text-muted-foreground">
-                    by {job?.client?.fullName ?? "Client"} · {timeAgo(proposal.createdAt)}
+                <div className="min-w-0 flex-1">
+                  <h3 className="font-display font-semibold leading-snug line-clamp-1 group-hover:text-primary">
+                    {job?.title ?? "Job"}
+                  </h3>
+                  <p className="mt-1 text-xs text-muted-foreground">
+                    by {job?.client?.fullName ?? "Client"} ·{" "}
+                    {timeAgo(proposal.createdAt)}
                   </p>
                 </div>
                 <span
-                  className={`inline-flex shrink-0 items-center gap-1 rounded-full px-2 py-0.5 text-xs font-medium ${status.className}`}
+                  className={cn(
+                    "inline-flex shrink-0 items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-semibold",
+                    status.className
+                  )}
                 >
                   <StatusIcon className="h-3 w-3" /> {status.label}
                 </span>
               </div>
 
-              <p className="mt-2 text-sm text-muted-foreground line-clamp-2">
+              <p className="mt-2.5 line-clamp-2 text-sm text-muted-foreground">
                 {proposal.coverLetter}
               </p>
 
-              <div className="mt-3 flex items-center justify-between text-sm">
-                <div className="flex gap-4">
-                  <span className="font-semibold text-primary">
+              <div className="mt-4 flex items-center justify-between border-t border-border/60 pt-3 text-sm">
+                <div className="flex items-center gap-4">
+                  <span className="price-display">
                     {formatKES(proposal.proposedPrice)}
                   </span>
                   <span className="text-muted-foreground">
-                    {proposal.estimatedDays} day{proposal.estimatedDays !== 1 ? "s" : ""}
+                    {proposal.estimatedDays} day
+                    {proposal.estimatedDays !== 1 ? "s" : ""}
                   </span>
                 </div>
-                <ArrowRight className="h-4 w-4 text-muted-foreground" />
+                <ArrowRight className="h-4 w-4 text-muted-foreground transition-transform group-hover:translate-x-0.5 group-hover:text-primary" />
               </div>
             </Link>
           );

@@ -4,6 +4,9 @@ import { Suspense, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/client";
+import { Logo } from "@/components/brand/logo";
+import { ArrowRight, Loader2, Briefcase, Sparkles } from "lucide-react";
+import { cn } from "@do-kitu/ui/lib/utils";
 
 function SignUpForm() {
   const router = useRouter();
@@ -47,36 +50,43 @@ function SignUpForm() {
   }
 
   return (
-    <div className="flex min-h-dvh items-center justify-center p-4">
-      <div className="w-full max-w-sm space-y-6">
+    <div className="auth-ambient flex min-h-dvh items-center justify-center p-4 py-10">
+      <div className="w-full max-w-sm animate-fade-up space-y-7">
         <div className="text-center">
-          <Link href="/" className="text-2xl font-bold">
-            <span className="text-primary">Do</span> Kitu
-          </Link>
-          <h1 className="mt-4 text-xl font-semibold">Create your account</h1>
-          <p className="mt-1 text-sm text-muted-foreground">
-            Join Kenya&apos;s freelance marketplace
+          <Logo size="lg" />
+          <h1 className="mt-6 font-display text-2xl font-bold tracking-tight">
+            Join Do Kitu
+          </h1>
+          <p className="mt-1.5 text-sm text-muted-foreground">
+            Kenya&apos;s marketplace for freelancers and clients
           </p>
         </div>
 
-        <form onSubmit={handleSignUp} className="space-y-4">
+        <form
+          onSubmit={handleSignUp}
+          className="space-y-4 rounded-2xl border border-border/80 bg-card p-5 shadow-kitu-md sm:p-6"
+        >
           {error && (
-            <div className="rounded-md bg-destructive/10 p-3 text-sm text-destructive">
+            <div
+              role="alert"
+              className="rounded-xl bg-destructive/10 px-3.5 py-3 text-sm text-destructive"
+            >
               {error}
             </div>
           )}
 
           <div className="space-y-2">
             <label htmlFor="fullName" className="text-sm font-medium">
-              Full Name
+              Full name
             </label>
             <input
               id="fullName"
               type="text"
               required
+              autoComplete="name"
               value={fullName}
               onChange={(e) => setFullName(e.target.value)}
-              className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              className="flex h-11 w-full rounded-xl border border-input bg-background px-3.5 py-2 text-sm shadow-kitu-xs transition-shadow placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
               placeholder="John Kamau"
             />
           </div>
@@ -89,10 +99,11 @@ function SignUpForm() {
               id="email"
               type="email"
               required
+              autoComplete="email"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-              placeholder="john@example.com"
+              className="flex h-11 w-full rounded-xl border border-input bg-background px-3.5 py-2 text-sm shadow-kitu-xs transition-shadow placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              placeholder="you@example.com"
             />
           </div>
 
@@ -105,41 +116,58 @@ function SignUpForm() {
               type="password"
               required
               minLength={8}
+              autoComplete="new-password"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
-              className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-              placeholder="••••••••"
+              className="flex h-11 w-full rounded-xl border border-input bg-background px-3.5 py-2 text-sm shadow-kitu-xs transition-shadow placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              placeholder="At least 8 characters"
             />
           </div>
 
           <div className="space-y-2">
-            <label className="text-sm font-medium">I want to</label>
+            <p className="text-sm font-medium">I want to</p>
             <div className="grid grid-cols-2 gap-2">
               <button
                 type="button"
                 onClick={() => setRole("client")}
-                className={`rounded-md border p-3 text-center text-sm transition-colors ${
+                className={cn(
+                  "flex flex-col items-start gap-1.5 rounded-xl border p-3.5 text-left transition-all",
                   role === "client"
-                    ? "border-primary bg-primary/10 text-primary"
-                    : "hover:bg-muted"
-                }`}
+                    ? "border-primary/40 bg-primary/8 shadow-kitu-xs ring-1 ring-primary/20"
+                    : "border-border hover:bg-muted"
+                )}
               >
-                <span className="block font-medium">Hire</span>
-                <span className="text-xs text-muted-foreground">
+                <Briefcase
+                  className={cn(
+                    "h-4 w-4",
+                    role === "client" ? "text-primary" : "text-muted-foreground"
+                  )}
+                />
+                <span className="text-sm font-semibold">Hire</span>
+                <span className="text-[11px] leading-snug text-muted-foreground">
                   Find freelancers
                 </span>
               </button>
               <button
                 type="button"
                 onClick={() => setRole("freelancer")}
-                className={`rounded-md border p-3 text-center text-sm transition-colors ${
+                className={cn(
+                  "flex flex-col items-start gap-1.5 rounded-xl border p-3.5 text-left transition-all",
                   role === "freelancer"
-                    ? "border-primary bg-primary/10 text-primary"
-                    : "hover:bg-muted"
-                }`}
+                    ? "border-primary/40 bg-primary/8 shadow-kitu-xs ring-1 ring-primary/20"
+                    : "border-border hover:bg-muted"
+                )}
               >
-                <span className="block font-medium">Work</span>
-                <span className="text-xs text-muted-foreground">
+                <Sparkles
+                  className={cn(
+                    "h-4 w-4",
+                    role === "freelancer"
+                      ? "text-primary"
+                      : "text-muted-foreground"
+                  )}
+                />
+                <span className="text-sm font-semibold">Work</span>
+                <span className="text-[11px] leading-snug text-muted-foreground">
                   Offer services
                 </span>
               </button>
@@ -149,15 +177,28 @@ function SignUpForm() {
           <button
             type="submit"
             disabled={loading}
-            className="flex h-10 w-full items-center justify-center rounded-md bg-primary text-sm font-medium text-primary-foreground hover:bg-primary/90 disabled:opacity-50"
+            className="flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-primary text-sm font-semibold text-primary-foreground shadow-kitu-sm transition-all hover:bg-primary/92 hover:shadow-kitu-glow disabled:opacity-50"
           >
-            {loading ? "Creating account..." : "Create account"}
+            {loading ? (
+              <>
+                <Loader2 className="h-4 w-4 animate-spin" />
+                Creating account…
+              </>
+            ) : (
+              <>
+                Create free account
+                <ArrowRight className="h-4 w-4" />
+              </>
+            )}
           </button>
         </form>
 
         <p className="text-center text-sm text-muted-foreground">
           Already have an account?{" "}
-          <Link href="/auth/login" className="text-primary hover:underline">
+          <Link
+            href="/auth/login"
+            className="font-semibold text-primary hover:underline"
+          >
             Log in
           </Link>
         </p>
@@ -168,7 +209,13 @@ function SignUpForm() {
 
 export default function SignUpPage() {
   return (
-    <Suspense fallback={<div className="flex min-h-dvh items-center justify-center"><p>Loading...</p></div>}>
+    <Suspense
+      fallback={
+        <div className="flex min-h-dvh items-center justify-center">
+          <div className="skeleton h-8 w-32" />
+        </div>
+      }
+    >
       <SignUpForm />
     </Suspense>
   );

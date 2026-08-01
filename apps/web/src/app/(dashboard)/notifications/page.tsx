@@ -94,38 +94,44 @@ export default function NotificationsPage() {
 
   if (isLoading) {
     return (
-      <div className="container max-w-2xl py-6">
-        <div className="animate-pulse space-y-4">
-          <div className="h-6 w-40 rounded bg-muted" />
-          {Array.from({ length: 5 }).map((_, i) => (
-            <div key={i} className="flex gap-3">
-              <div className="h-10 w-10 rounded-full bg-muted" />
-              <div className="flex-1 space-y-2">
-                <div className="h-4 w-3/4 rounded bg-muted" />
-                <div className="h-3 w-1/2 rounded bg-muted" />
-              </div>
+      <div className="page-container max-w-2xl space-y-4">
+        <div className="skeleton h-7 w-40" />
+        {Array.from({ length: 5 }).map((_, i) => (
+          <div key={i} className="flex gap-3">
+            <div className="skeleton h-10 w-10 rounded-full" />
+            <div className="flex-1 space-y-2">
+              <div className="skeleton h-4 w-3/4" />
+              <div className="skeleton h-3 w-1/2" />
             </div>
-          ))}
-        </div>
+          </div>
+        ))}
       </div>
     );
   }
 
   return (
-    <div className="container max-w-2xl space-y-4 py-6 pb-24">
+    <div className="page-container max-w-2xl space-y-5">
       {/* Header */}
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-3">
-          <Link href="/dashboard" className="rounded-full p-1 hover:bg-muted">
+          <Link
+            href="/dashboard"
+            className="flex h-10 w-10 items-center justify-center rounded-xl hover:bg-muted"
+          >
             <ArrowLeft className="h-5 w-5" />
           </Link>
-          <h1 className="text-xl font-bold">Notifications</h1>
+          <div>
+            <p className="section-label">Inbox</p>
+            <h1 className="font-display text-xl font-bold tracking-tight">
+              Notifications
+            </h1>
+          </div>
         </div>
         {hasUnread && (
           <button
             onClick={handleMarkAllRead}
             disabled={markingAll}
-            className="flex items-center gap-1.5 rounded-md px-3 py-1.5 text-sm font-medium text-primary hover:bg-primary/10 disabled:opacity-50"
+            className="flex items-center gap-1.5 rounded-xl px-3 py-2 text-sm font-semibold text-primary hover:bg-primary/10 disabled:opacity-50"
           >
             {markingAll ? (
               <Loader2 className="h-4 w-4 animate-spin" />
@@ -140,18 +146,18 @@ export default function NotificationsPage() {
       {/* Empty state */}
       {allNotifications.length === 0 && (
         <div className="space-y-3 py-16 text-center">
-          <BellOff className="mx-auto h-12 w-12 text-muted-foreground/30" />
+          <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-primary/10">
+            <BellOff className="h-7 w-7 text-primary/70" strokeWidth={1.75} />
+          </div>
+          <p className="font-display font-semibold">All quiet for now</p>
           <p className="text-sm text-muted-foreground">
-            No notifications yet
-          </p>
-          <p className="text-xs text-muted-foreground">
-            You&apos;ll be notified about orders, messages, and reviews
+            You&apos;ll hear about orders, messages, and reviews here.
           </p>
         </div>
       )}
 
       {/* Notification list */}
-      <div className="space-y-1">
+      <div className="space-y-1.5">
         {allNotifications.map((notification) => {
           const Icon = typeIcons[notification.type] ?? Bell;
           const isUnread = !notification.readAt;
@@ -159,20 +165,20 @@ export default function NotificationsPage() {
 
           const content = (
             <div
-              className={`group flex items-start gap-3 rounded-lg p-3 transition ${
+              className={`group flex items-start gap-3 rounded-2xl p-3.5 transition ${
                 isUnread
                   ? "bg-primary/5 hover:bg-primary/10"
                   : "hover:bg-muted/50"
               }`}
             >
               <div
-                className={`mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-full ${
+                className={`mt-0.5 flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${
                   isUnread
                     ? "bg-primary/10 text-primary"
                     : "bg-muted text-muted-foreground"
                 }`}
               >
-                <Icon className="h-4 w-4" />
+                <Icon className="h-4 w-4" strokeWidth={1.75} />
               </div>
               <div className="min-w-0 flex-1">
                 <p

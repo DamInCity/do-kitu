@@ -1,10 +1,15 @@
 import type { Metadata, Viewport } from "next";
-import { Inter } from "next/font/google";
+import { Plus_Jakarta_Sans } from "next/font/google";
 import "@do-kitu/ui/globals.css";
 import { TRPCProvider } from "@/lib/trpc/client";
 import { ServiceWorkerRegistration } from "@/components/service-worker-registration";
 
-const inter = Inter({ subsets: ["latin"] });
+const plusJakarta = Plus_Jakarta_Sans({
+  subsets: ["latin"],
+  variable: "--font-sans",
+  display: "swap",
+  weight: ["400", "500", "600", "700", "800"],
+});
 
 export const metadata: Metadata = {
   title: {
@@ -45,7 +50,7 @@ export const viewport: Viewport = {
   initialScale: 1,
   maximumScale: 1,
   userScalable: false,
-  themeColor: "#16a34a",
+  themeColor: "#147A5A",
 };
 
 export default function RootLayout({
@@ -58,7 +63,14 @@ export default function RootLayout({
       <head>
         <link rel="apple-touch-icon" href="/icons/icon-192x192.png" />
       </head>
-      <body className={inter.className}>
+      <body
+        className={`${plusJakarta.variable} font-sans antialiased`}
+        style={
+          {
+            "--font-display": "var(--font-sans)",
+          } as React.CSSProperties
+        }
+      >
         <TRPCProvider>
           <div className="flex min-h-dvh flex-col">{children}</div>
         </TRPCProvider>
